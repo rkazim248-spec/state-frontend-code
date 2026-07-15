@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Ali Estate Manager Pro</title>
+    <style>
+        :root { 
+            --primary: #192a3a; 
+            --success: #2ec4b6; 
+            --danger: #e71d36; 
+            --bg: #f8fafc; 
+            --dark: #0f172a; 
+            --orange: #ff9f1c; 
+            --blue: #3b82f6; 
+            --card-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            --input-border: #cbd5e1;
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        
+        html, body {
+            width: 100%;
+            background-color: #f1f5f9;
+        }
+
+        body { 
+            margin: 0; 
+            padding-top: 75px; 
+            padding-bottom: 95px; 
+            color: var(--dark);
+            -webkit-overflow-scrolling: touch;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .app-bar { 
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            height: 60px; 
+            background: var(--primary); 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1); 
+        }
+        .app-bar img { height: 42px; width: auto; object-fit: contain; }
+
+        .container { 
+            width: 100%;
+            max-width: 480px; 
+            padding: 0 16px; 
+            margin: 0 auto;
+            background-color: var(--bg);
+            min-height: calc(100vh - 170px);
+        }
+
+        .bottom-nav { 
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            height: 75px; 
+            background: white; 
+            border-top: 1px solid #e2e8f0; 
+            display: flex; 
+            justify-content: space-around; 
+            align-items: center; 
+            z-index: 1000;
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.05); 
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        .nav-item { border: none; background: none; display: flex; flex-direction: column; align-items: center; color: #94a3b8; flex: 1; cursor: pointer; padding: 8px 0; }
+        .nav-item .icon { font-size: 26px; margin-bottom: 2px; }
+        .nav-item .label { font-size: 13px; font-weight: 600; }
+        .nav-item.active { color: var(--blue); }
+        
+        .nav-item.ai-center-btn { 
+            background: var(--primary); 
+            color: white; 
+            border-radius: 50%; 
+            width: 65px; 
+            height: 65px; 
+            max-width: 65px; 
+            margin-top: -35px; 
+            box-shadow: 0 6px 16px rgba(25, 42, 58, 0.35); 
+            border: 4px solid white; 
+            justify-content: center;
+        }
+        .nav-item.ai-center-btn.active { background: var(--blue); }
+
+        .tab-content { display: none; width: 100%; }
+        .tab-content.active { display: block; }
+
+        .card { background: white; padding: 20px 16px; border-radius: 14px; box-shadow: var(--card-shadow); margin-bottom: 18px; border: 1px solid #e2e8f0; width: 100%; }
+        h3 { font-size: 20px; font-weight: 700; color: #1e293b; margin-top: 15px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; margin-bottom: 8px; font-size: 15px; color: #475569; font-weight: 600; }
+        
+        .form-group input, .form-group select, .form-group textarea { 
+            width: 100%; 
+            padding: 14px 12px; 
+            border: 1px solid var(--input-border); 
+            border-radius: 12px; 
+            font-size: 16px; 
+            background-color: #f8fafc; 
+            outline: none; 
+            transition: border-color 0.2s;
+            color: var(--dark);
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--blue); background-color: #fff; }
+        
+        button.btn { width: 100%; padding: 16px; border: none; border-radius: 12px; font-size: 17px; font-weight: 700; color: white; background: var(--primary); cursor: pointer; display: block; text-align: center; }
+        
+        .chat-container { display: flex; flex-direction: column; height: 480px; background: white; border-radius: 16px; box-shadow: var(--card-shadow); border: 1px solid #e2e8f0; overflow: hidden; margin-bottom: 20px; }
+        .chat-messages { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+        .msg { max-width: 85%; padding: 12px 16px; border-radius: 16px; font-size: 16px; line-height: 1.4; }
+        .msg.user { background: var(--blue); color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+        .msg.bot { background: #f1f5f9; color: var(--dark); align-self: flex-start; border-bottom-left-radius: 2px; }
+        .chat-input-area { display: flex; padding: 12px; border-top: 1px solid #e2e8f0; gap: 8px; background: #f8fafc; }
+        .chat-input { flex: 1; padding: 14px; border: 1px solid var(--input-border); border-radius: 12px; outline: none; font-size: 16px; background: white; }
+        .chat-send { background: var(--primary); color: white; border: none; padding: 0 18px; border-radius: 12px; font-weight: 600; font-size: 16px; }
+
+        .action-buttons { display: flex; gap: 8px; margin-top: 14px; justify-content: flex-end; flex-wrap: wrap; }
+        .act-btn { border: none; padding: 10px 14px; border-radius: 10px; font-weight: 600; color: white; font-size: 14px; display: flex; align-items: center; gap: 4px; cursor: pointer; }
+        .badge { display: inline-block; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; color: white; }
+        
+        .modal { display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(15, 23, 42, 0.6); z-index:2000; padding:16px; backdrop-filter: blur(2px); align-items: center; justify-content: center; }
+        .modal.active { display: flex; }
+        .modal-content { background:white; padding:24px; border-radius:18px; width:100%; max-width: 440px; }
+        .route-option { padding: 16px; border: 1px solid #e2e8f0; border-radius: 14px; margin-bottom: 12px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; font-size: 16px; background: #f8fafc; cursor: pointer; transition: background 0.2s; }
+        .route-option:hover { background: #f1f5f9; }
+    </style>
+</head>
+<body>
+
+    <div class="app-bar">
+        <img src="logo.png" alt="Ali Estate Logo">
+    </div>
+    
+    <div class="container">
+        <!-- DASHBOARD / HOME -->
+        <div id="dashboard" class="tab-content active">
+            <div style="background: linear-gradient(135deg, #1e293b, #0f172a); color: white; border-radius: 16px; padding: 26px 16px; text-align: center; box-shadow: var(--card-shadow); margin-bottom: 20px; margin-top: 8px;">
+                <div style="opacity: 0.7; font-size: 13px; margin-bottom: 6px; letter-spacing: 0.5px;">NET FINANCIAL BALANCE</div>
+                <div id="netBalance" style="font-size: 38px; font-weight: 800;">Rs. 0</div>
+                <button onclick="switchTab('cashflow', null)" style="background: rgba(255,255,255,0.15); border: none; color: white; padding: 12px 20px; border-radius: 24px; margin-top: 14px; font-size: 14px; font-weight: 600; cursor: pointer;">👁️ View Detailed Ledger</button>
+            </div>
+            <h3>📋 Log New Transaction</h3>
+            <div class="card">
+                <form id="transForm">
+                    <div class="form-group"><label>Select Linked Unit</label><select id="transProperty" required></select></div>
+                    <div class="form-group"><label>Type</label><select id="transType"><option value="Income">Income</option><option value="Expense">Expense</option></select></div>
+                    <div class="form-group"><label>Amount (Rs.)</label><input type="number" id="transAmount" required></div>
+                    <div class="form-group"><label>Payment Purpose</label><input type="text" id="transCategory" placeholder="e.g. Advance Token" required></div>
+                    <div class="form-group"><label>Date</label><input type="date" id="transDate" required></div>
+                    <button type="submit" class="btn" style="background: var(--success);">Save Cash Log</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- OWNER INVENTORIES -->
+        <div id="properties" class="tab-content">
+            <h3 id="propertyFormTitle">➕ Add New Owner Listing</h3>
+            <div class="card">
+                <form id="propertyForm">
+                    <input type="hidden" id="pId">
+                    <div class="form-group"><label>Project Name</label><input type="text" id="pProject" placeholder="e.g. Saima Luxury Homes"></div>
+                    <div class="form-group"><label>Property Detail</label><input type="text" id="pTitle" placeholder="e.g. 3 Bed Flat for Sale" required></div>
+                    <!-- Property Type me Shop add ho gayi -->
+                    <div class="form-group">
+                        <label>Property Type</label>
+                        <select id="pType">
+                            <option value="Apartment">Apartment</option>
+                            <option value="House">House</option>
+                            <option value="Plot">Plot</option>
+                            <option value="Shop">Shop</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Asking Price / Rent</label><input type="text" id="pPrice" placeholder="e.g. 1.2 Crore" required></div>
+                    <div class="form-group"><label>Location / Area</label><input type="text" id="pLocation" placeholder="e.g. Gulshan Block 13" required></div>
+                    <div class="form-group"><label>Owner Name</label><input type="text" id="pOwnerName" placeholder="Owner Name"></div>
+                    <div class="form-group"><label>Owner Phone</label><input type="tel" id="pOwnerPhone" placeholder="0300xxxxxxx"></div>
+                    <div class="form-group"><label>Owner Demand / Conditions</label><textarea id="pOwnerDemand" rows="2" placeholder="e.g. Price negotiable"></textarea></div>
+                    <div class="form-group"><label>Detailed Description</label><textarea id="pDescription" rows="2" placeholder="Any extra details..."></textarea></div>
+                    <button type="submit" id="propertySubmitBtn" class="btn" style="background: var(--blue);">Save Owner Listing</button>
+                </form>
+            </div>
+            <h3>📋 Active Inventories</h3>
+            <div id="propertiesList"></div>
+        </div>
+
+        <!-- AI CHAT BOT -->
+        <div id="aichat" class="tab-content">
+            <h3>🤖 Live AI Workspace Consultant</h3>
+            <div class="chat-container">
+                <div class="chat-messages" id="chatBox">
+                    <div class="msg bot">Hello! I am your advanced AI consultant. How can I help you analyze your records today?</div>
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" id="chatInputField" class="chat-input" placeholder="Ask about trends, matching deals...">
+                    <button class="chat-send" id="chatSendBtn" onclick="sendChatMessage()">Send</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CLIENT REQUIREMENTS -->
+        <div id="demands" class="tab-content">
+            <h3 id="demandFormTitle">➕ Add Client Requirement</h3>
+            <div class="card">
+                <form id="demandForm">
+                    <input type="hidden" id="dId">
+                    <div class="form-group"><label>Client Name</label><input type="text" id="dName" required></div>
+                    <div class="form-group"><label>Client Phone</label><input type="tel" id="dPhone" required></div>
+                    <!-- Required Type me bhi Shop add ho gayi -->
+                    <div class="form-group">
+                        <label>Required Type</label>
+                        <select id="dType">
+                            <option value="Apartment">Apartment</option>
+                            <option value="House">House</option>
+                            <option value="Plot">Plot</option>
+                            <option value="Shop">Shop</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Preferred Location</label><input type="text" id="dLocation" required></div>
+                    <div class="form-group"><label>Budget</label><input type="text" id="dBudget" required></div>
+                    <div class="form-group"><label>Client Demand Notes</label><textarea id="dNotes" rows="2"></textarea></div>
+                    <button type="submit" id="demandSubmitBtn" class="btn" style="background: var(--orange);">Save Client Requirement</button>
+                </form>
+            </div>
+            <h3>📋 Client Demands Ledger</h3>
+            <div id="demandsList"></div>
+        </div>
+
+        <!-- CASH FLOW / LEDGER -->
+        <div id="cashflow" class="tab-content">
+            <h3>📊 Detailed Financial Ledger</h3>
+            <div id="transactionsList"></div>
+        </div>
+    </div>
+    
+    <!-- Fixed Bottom Nav Bar -->
+    <div class="bottom-nav">
+        <button class="nav-item active" onclick="switchTab('dashboard', this)"><span class="icon">🖥️</span><span class="label">Home</span></button>
+        <button class="nav-item" onclick="switchTab('properties', this)"><span class="icon">🏠</span><span class="label">Owners</span></button>
+        <button class="nav-item ai-center-btn" onclick="switchTab('aichat', this)"><span class="icon" style="margin:0; font-size:28px;">🤖</span></button>
+        <button class="nav-item" onclick="switchTab('demands', this)"><span class="icon">🎯</span><span class="label">Demands</span></button>
+        <button class="nav-item" onclick="switchTab('cashflow', this)"><span class="icon">📊</span><span class="label">Ledger</span></button>
+    </div>
+
+    <!-- SINGLE WHATSAPP ROUTE MODAL -->
+    <div id="whatsappModal" class="modal">
+        <div class="modal-content">
+            <h3 style="margin-bottom:6px;">💬 Open with WhatsApp</h3>
+            <p style="font-size: 15px; color:#64748b; margin-top:0; margin-bottom:18px;">Ap kis app par text content le kar jana chahte hain?</p>
+            
+            <div class="route-option" onclick="executeDirectShare('normal')">
+                <span>🟢 Normal WhatsApp</span>
+            </div>
+            <div class="route-option" onclick="executeDirectShare('business')">
+                <span>💼 WhatsApp Business</span>
+            </div>
+            
+            <button class="btn" onclick="closeWhatsappModal()" style="background:var(--danger); margin-top:10px;">Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        const BASE_URL = "https://estate-backend-manager-ecru.vercel.app/api"; 
+        let pendingMessageText = "";
+        let globalProperties = [];
+        let globalDemands = [];
+
+        window.onload = function() {
+            loadStats();
+        };
+
+        function switchTab(tabId, buttonEl) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            
+            if(buttonEl) {
+                buttonEl.classList.add('active');
+            } else {
+                const navItems = Array.from(document.querySelectorAll('.bottom-nav .nav-item'));
+                let targetBtn = navItems.find(btn => {
+                    const label = btn.querySelector('.label');
+                    return label && label.innerText.toLowerCase() === (tabId === 'cashflow' ? 'ledger' : tabId === 'dashboard' ? 'home' : tabId);
+                });
+                if(targetBtn) targetBtn.classList.add('active');
+            }
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            if(tabId === 'dashboard') loadStats();
+            if(tabId === 'properties') loadProperties();
+            if(tabId === 'demands') loadDemands();
+            if(tabId === 'cashflow') loadTransactions();
+        }
+
+        async function loadStats() {
+            const res = await fetch(`${BASE_URL}/stats`);
+            const data = await res.json();
+            document.getElementById('netBalance').innerText = `Rs. ${data.balance.toLocaleString()}`;
+            loadPropertiesDropdown();
+        }
+
+        async function loadPropertiesDropdown() {
+            const res = await fetch(`${BASE_URL}/properties`);
+            const props = await res.json();
+            document.getElementById('transProperty').innerHTML = props.map(p => {
+                const projectPrefix = p.project_name ? `${p.project_name} - ` : '';
+                return `<option value="${p.id}">${projectPrefix}${p.title}</option>`;
+            }).join('');
+        }
+
+        async function sendChatMessage() {
+            const inputEl = document.getElementById('chatInputField');
+            const prompt = inputEl.value.trim();
+            if(!prompt) return;
+
+            const chatBox = document.getElementById('chatBox');
+            chatBox.innerHTML += `<div class="msg user">${prompt}</div>`;
+            inputEl.value = "";
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            const loadId = "bot-loading-" + Date.now();
+            chatBox.innerHTML += `<div class="msg bot" id="${loadId}">Thinking...</div>`;
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            try {
+                const response = await fetch(`${BASE_URL}/ai/chat`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ message: prompt })
+                });
+                const data = await response.json();
+                document.getElementById(loadId).innerText = data.reply;
+            } catch(e) {
+                document.getElementById(loadId).innerText = "Could not communicate with the AI Server.";
+            }
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function triggerWhatsAppFlow(msgText) {
+            pendingMessageText = msgText;
+            document.getElementById('whatsappModal').classList.add('active');
+        }
+
+        document.getElementById('whatsappModal').addEventListener('click', function(e) {
+            if(e.target === this) closeWhatsappModal();
+        });
+
+        function closeWhatsappModal() { 
+            document.getElementById('whatsappModal').classList.remove('active'); 
+        }
+
+        function executeDirectShare(type) {
+            closeWhatsappModal();
+            const encodedText = encodeURIComponent(pendingMessageText);
+            let shareUrl = "";
+
+            if (type === 'business') {
+                shareUrl = `whatsapp://send?text=${encodedText}&package=com.whatsapp.w4b`;
+            } else {
+                shareUrl = `whatsapp://send?text=${encodedText}`;
+            }
+
+            setTimeout(() => {
+                window.location.href = type === 'business' 
+                    ? `https://wa.me/?text=${encodedText}`
+                    : `https://api.whatsapp.com/send?text=${encodedText}`;
+            }, 500);
+
+            window.location.href = shareUrl;
+        }
+
+        async function loadProperties() {
+    // URL ke sath unique timestamp add kiya taake browser cache na kare
+    const res = await fetch(`${BASE_URL}/properties?t=${Date.now()}`);
+    globalProperties = await res.json();
+    document.getElementById('propertiesList').innerHTML = globalProperties.map(p => {
+        const whatsappMsg = `*🏢 Project:* ${p.project_name || 'N/A'}\n` +
+                            `*📌 Detail:* ${p.title}\n` +
+                            `*🏷️ Type:* ${p.type}\n` +
+                            `*💰 Price:* Rs. ${p.price}\n` +
+                            `*📍 Location:* ${p.location}\n\n` +
+                            `*👤 Owner Info:* ${p.owner_name || 'N/A'} (${p.owner_phone || 'N/A'})\n` +
+                            `*💡 Notes:* ${p.owner_demand || 'None'}`;
+
+        return `
+            <div class="card">
+                <strong style="font-size:17px;">${p.title}</strong> <span class="badge" style="background:var(--primary);">${p.type}</span>
+                <div style="font-size:15px; color:#64748b; margin-top:4px;">Project: ${p.project_name || 'N/A'}</div>
+                <div style="font-size:22px; color:var(--success); font-weight:800; margin:8px 0;">Rs. ${p.price}</div>
+                <div style="font-size:15px; color:#475569;">📍 ${p.location}</div>
+                <div style="font-size:14px; color:#64748b; margin-top:8px; background:#f8fafc; padding:10px; border-radius:8px;">
+                    👤 <b>Owner:</b> ${p.owner_name || 'N/A'} (${p.owner_phone || 'N/A'})<br>
+                    💡 <b>Demand Conditions:</b> ${p.owner_demand || 'None'}
+                </div>
+                <div class="action-buttons">
+                    <button class="act-btn" style="background:#25d366;" onclick="triggerWhatsAppFlow(\`${whatsappMsg}\`)">💬 WhatsApp</button>
+                    <button class="act-btn" style="background:var(--orange); color:black;" onclick="editProperty(${p.id})">✏️ Edit</button>
+                    <button class="act-btn" style="background:var(--danger);" onclick="deleteItem('properties', ${p.id})">🗑️ Delete</button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+async function loadDemands() {
+    // URL ke sath unique timestamp add kiya taake browser cache na kare
+    const res = await fetch(`${BASE_URL}/demands?t=${Date.now()}`);
+    globalDemands = await res.json();
+    document.getElementById('demandsList').innerHTML = globalDemands.map(d => {
+        const whatsappMsg = `*🎯 CLIENT REQUIREMENT RECORDED*\n\n` +
+                            `*👤 Name:* ${d.client_name}\n` +
+                            `*📞 Contact:* ${d.client_phone}\n` +
+                            `*🏢 Type Needed:* ${d.required_type}\n` +
+                            `*📍 Area Preference:* ${d.preferred_location}\n` +
+                            `*💵 Max Budget:* ${d.max_budget}\n` +
+                            `*📝 Specific Notes:* ${d.client_demand_notes || 'None'}`;
+        return `
+            <div class="card">
+                <strong style="font-size:17px;">Client: ${d.client_name}</strong>
+                <div style="font-size:15px; color:#64748b; margin-top:4px;">Phone: ${d.client_phone}</div>
+                <div style="font-size:15px; color:#475569; margin-top:4px;">📍 Preferred: ${d.preferred_location} (${d.required_type})</div>
+                <div style="font-size:22px; color:var(--danger); font-weight:800; margin:8px 0;">Max: ${d.max_budget}</div>
+                <div class="action-buttons">
+                    <button class="act-btn" style="background:#25d366;" onclick="triggerWhatsAppFlow(\`${whatsappMsg}\`)">💬 WhatsApp</button>
+                    <button class="act-btn" style="background:var(--orange); color:black;" onclick="editDemand(${d.id})">✏️ Edit</button>
+                    <button class="act-btn" style="background:var(--danger);" onclick="deleteItem('demands', ${d.id})">🗑️ Delete</button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+        function editProperty(id) {
+            const item = globalProperties.find(p => p.id === id);
+            if (!item) return;
+
+            document.getElementById('pId').value = item.id;
+            document.getElementById('pProject').value = item.project_name || '';
+            document.getElementById('pTitle').value = item.title || '';
+            document.getElementById('pType').value = item.type || 'Apartment';
+            document.getElementById('pPrice').value = item.price || '';
+            document.getElementById('pLocation').value = item.location || '';
+            document.getElementById('pOwnerName').value = item.owner_name || '';
+            document.getElementById('pOwnerPhone').value = item.owner_phone || '';
+            document.getElementById('pOwnerDemand').value = item.owner_demand || '';
+            document.getElementById('pDescription').value = item.description || '';
+
+            document.getElementById('propertyFormTitle').innerText = "✏️ Edit Owner Listing";
+            document.getElementById('propertySubmitBtn').innerText = "Update Owner Listing";
+            document.getElementById('propertySubmitBtn').style.background = "var(--orange)";
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+
+        function editDemand(id) {
+            const item = globalDemands.find(d => d.id === id);
+            if (!item) return;
+
+            document.getElementById('dId').value = item.id;
+            document.getElementById('dName').value = item.client_name || '';
+            document.getElementById('dPhone').value = item.client_phone || '';
+            document.getElementById('dType').value = item.required_type || 'Apartment';
+            document.getElementById('dLocation').value = item.preferred_location || '';
+            document.getElementById('dBudget').value = item.max_budget || '';
+            document.getElementById('dNotes').value = item.client_demand_notes || '';
+
+            document.getElementById('demandFormTitle').innerText = "✏️ Edit Client Requirement";
+            document.getElementById('demandSubmitBtn').innerText = "Update Client Requirement";
+            document.getElementById('demandSubmitBtn').style.background = "var(--orange)";
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function loadTransactions() {
+            const res = await fetch(`${BASE_URL}/transactions`);
+            const data = await res.json();
+            document.getElementById('transactionsList').innerHTML = data.map(t => `
+                <div class="card" style="border-left: 6px solid ${t.type === 'Income' ? 'var(--success)':'var(--danger)'}; display:flex; justify-content:space-between; align-items:center; padding: 18px;">
+                    <div>
+                        <strong style="font-size:16px;">${t.category}</strong> <span class="badge" style="background:${t.type === 'Income' ? 'var(--success)':'var(--danger)'}">${t.type}</span>
+                        <div style="font-size: 22px; font-weight:800; margin:6px 0;">Rs. ${t.amount.toLocaleString()}</div>
+                        <div style="font-size: 13px; color:#64748b;">📅 Date: ${t.date}</div>
+                    </div>
+                    <button class="act-btn" style="background:var(--danger); padding:10px 14px;" onclick="deleteItem('transactions', ${t.id})">🗑️ Delete</button>
+                </div>
+            `).join('');
+        }
+
+        async function deleteItem(endpoint, id) {
+            if(confirm("Are you sure you want to delete this record permanently?")) {
+                const response = await fetch(`${BASE_URL}/${endpoint}/${id}`, { method: 'DELETE' });
+                if(response.ok) {
+                    if(endpoint === 'properties') loadProperties();
+                    if(endpoint === 'demands') loadDemands();
+                    if(endpoint === 'transactions') { loadTransactions(); loadStats(); }
+                    alert("Record deleted successfully!");
+                }
+            }
+        }
+
+        // PROPERTY FORM WITH AUTO-POST FALLBACK FOR VERCEL ENDPOINTS
+        document.getElementById('propertyForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('pId').value;
+            const payload = {
+                title: document.getElementById('pTitle').value,
+                project_name: document.getElementById('pProject').value,
+                type: document.getElementById('pType').value,
+                location: document.getElementById('pLocation').value,
+                price: document.getElementById('pPrice').value,
+                owner_name: document.getElementById('pOwnerName').value,
+                owner_phone: document.getElementById('pOwnerPhone').value,
+                owner_demand: document.getElementById('pOwnerDemand').value,
+                description: document.getElementById('pDescription').value
+            };
+
+            let url = id ? `${BASE_URL}/properties/${id}` : `${BASE_URL}/properties`;
+            let method = id ? 'PUT' : 'POST'; 
+
+            try {
+                let response = await fetch(url, {
+                    method: method,
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+
+                // FALLBACK SMART SYNC: Agar PUT block hota hai, to normal POST update hit karega inline ID ke sath
+                if (!response.ok && id) {
+                    console.log("PUT failed, retrying with POST route fallback...");
+                    payload.id = id; 
+                    response = await fetch(`${BASE_URL}/properties`, {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify(payload)
+                    });
+                }
+
+                if(response.ok) {
+                    document.getElementById('propertyForm').reset();
+                    document.getElementById('pId').value = "";
+                    document.getElementById('propertyFormTitle').innerText = "➕ Add New Owner Listing";
+                    document.getElementById('propertySubmitBtn').innerText = "Save Owner Listing";
+                    document.getElementById('propertySubmitBtn').style.background = "var(--blue)";
+                    
+                    loadProperties();
+                    alert("Changes successfully saved on Backend!");
+                } else {
+                    const errorDetails = await response.json().catch(() => ({}));
+                    alert("Backend Error: " + (errorDetails.message || response.statusText || "Could not save"));
+                }
+            } catch (err) {
+                alert("Network Error: Backend connection failed.");
+            }
+        });
+
+        // DEMAND FORM WITH AUTO-POST FALLBACK FOR VERCEL ENDPOINTS
+        document.getElementById('demandForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('dId').value;
+            const payload = {
+                client_name: document.getElementById('dName').value,
+                client_phone: document.getElementById('dPhone').value,
+                required_type: document.getElementById('dType').value,
+                preferred_location: document.getElementById('dLocation').value,
+                max_budget: document.getElementById('dBudget').value,
+                client_demand_notes: document.getElementById('dNotes').value
+            };
+
+            let url = id ? `${BASE_URL}/demands/${id}` : `${BASE_URL}/demands`;
+            let method = id ? 'PUT' : 'POST';
+
+            try {
+                let response = await fetch(url, {
+                    method: method,
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+
+                // FALLBACK SMART SYNC: Demand update fail hone par POST fallback strategy
+                if (!response.ok && id) {
+                    console.log("PUT failed for demands, retrying with POST route fallback...");
+                    payload.id = id;
+                    response = await fetch(`${BASE_URL}/demands`, {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify(payload)
+                    });
+                }
+
+                if(response.ok) {
+                    document.getElementById('demandForm').reset();
+                    document.getElementById('dId').value = "";
+                    document.getElementById('demandFormTitle').innerText = "➕ Add Client Requirement";
+                    document.getElementById('demandSubmitBtn').innerText = "Save Client Requirement";
+                    document.getElementById('demandSubmitBtn').style.background = "var(--orange)";
+
+                    loadDemands();
+                    alert("Changes successfully saved on Backend!");
+                } else {
+                    const errorDetails = await response.json().catch(() => ({}));
+                    alert("Backend Error: " + (errorDetails.message || response.statusText || "Could not save"));
+                }
+            } catch (err) {
+                alert("Network Error: Backend connection failed.");
+            }
+        });
+
+        document.getElementById('transForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await fetch(`${BASE_URL}/transactions`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    property_id: document.getElementById('transProperty').value, 
+                    trans_type: document.getElementById('transType').value,
+                    amount: Number(document.getElementById('transAmount').value), 
+                    category: document.getElementById('transCategory').value,
+                    date: document.getElementById('transDate').value
+                })
+            });
+            document.getElementById('transForm').reset();
+            loadStats();
+            alert("Transaction saved!");
+        });
+    </script>
+</body>
+</html>
